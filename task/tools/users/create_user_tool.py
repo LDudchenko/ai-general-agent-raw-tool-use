@@ -13,8 +13,7 @@ class CreateUserTool(BaseUserServiceTool):
 
     @property
     def description(self) -> str:
-        #TODO: Provide description of this tool
-        return "Add a user to the database."
+        return "Add a user"
 
     @property
     def input_schema(self) -> dict[str, Any]:
