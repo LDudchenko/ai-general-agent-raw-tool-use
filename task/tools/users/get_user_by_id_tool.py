@@ -32,8 +32,8 @@ class GetUserByIdTool(BaseUserServiceTool):
         user_id = arguments["id"]
         user_client = UserClient()
         try:
-            created_user = user_client.get_user(user_id)
-            return created_user
+            retrieved_user = user_client.get_user(user_id)
+            return retrieved_user
         except Exception as e:
             return f"Error while retrieving user by id: {str(e)}"
         #TODO:

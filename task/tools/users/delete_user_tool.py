@@ -31,7 +31,7 @@ class DeleteUserTool(BaseUserServiceTool):
         user_id = arguments["id"]
         user_client = UserClient()
         try:
-            created_user = user_client.delete_user(user_id)
-            return created_user
+            deleted_user = user_client.delete_user(user_id)
+            return deleted_user
         except Exception as e:
             return f"Error while deleting user by id: {str(e)}"
