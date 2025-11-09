@@ -42,7 +42,3 @@ class GetUserByIdTool(BaseUserServiceTool):
             return retrieved_user
         except Exception as e:
             return f"Error while retrieving user by id: {str(e)}"
-        #TODO:
-        # 1. Get int `id` from arguments
-        # 2. Call user_client get_user and return its results
-        # 3. Optional: You can wrap it with `try-except` and return error as string `f"Error while retrieving user by id: {str(e)}"`

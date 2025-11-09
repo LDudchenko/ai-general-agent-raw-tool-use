@@ -17,7 +17,6 @@ class UpdateUserTool(BaseUserServiceTool):
 
     @property
     def input_schema(self) -> dict[str, Any]:
-        """Return OpenAI-compatible function schema."""
         return {
             "type": "function",
             "function": {

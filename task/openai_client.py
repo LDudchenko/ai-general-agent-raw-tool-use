@@ -47,23 +47,7 @@ class OpenAIClient:
             print(response)
             print(response.content)
 
-
-        #TODO:
-        #   - Get `message` from `choice` and assign to `message_data` variable
-        #   - Get `content` from `message` and assign to `content` variable
-        #   - Get `tool_calls` from `message` and assign to `tool_calls` variable
-        #   - Create `ai_response` Message (with AI role, `content` and `tool_calls`)
-        #   - If `choice` `finish_reason` is `tool_calls`:
-        #       Yes:
-        #           - append `ai_response` to `messages`
-        #           - call `_process_tool_calls` with `tool_calls` and assign result to `tool_messages` variable
-        #           - add `tool_messages` to `messages` (use `extend` method)
-        #           - make recursive call (return `get_completion` with `messages` and `print_request`)
-        #       No: return `ai_response` (final assistant response)
-        # Otherwise raise exception
-
     def _process_tool_calls(self, tool_calls: list[dict[str, Any]]) -> list[Message]:
-        """Process tool calls and add results to messages."""
         tool_messages = []
         for tool_call in tool_calls:
             tool_call_id = tool_call["id"]
@@ -75,23 +59,6 @@ class OpenAIClient:
                                          tool_call_id=tool_call_id, content=tool_execution_result))
             print(f"FUNCTION '{function_name}'\n{tool_execution_result}\n{'-'*50}")
         return tool_messages
-
-
-            #TODO:
-            # 4. Get `arguments` from `function` as json (json.loads) and assign to `arguments` variable
-            # 5. Call `_call_tool` with `function_name` and `arguments`, and assign to `tool_execution_result` variable
-            # 6. Append to `tool_messages` Message with:
-            #       - role=Role.TOOL
-            #       - name=function_name
-            #       - tool_call_id=tool_call_id
-            #       - content=tool_execution_result
-            # 7. print(f"FUNCTION '{function_name}'\n{tool_execution_result}\n{'-'*50}")
-            # 8. Return `tool_messages`
-            # -----
-            # FYI: It is important to provide `tool_call_id` in TOOL Message. By `tool_call_id` LLM make a  relation
-            #      between Assistant message `tool_calls[i][id]` and message in history.
-            #      In case if no Tool message presented in history (no message at all or with different tool_call_id),
-            #      then LLM with answer with Error (that not find tool message with specified id).
 
     def _call_tool(self, function_name: str, arguments: dict[str, Any]) -> str:
         if function_name in self._tools_dict:
