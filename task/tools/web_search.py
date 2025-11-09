@@ -38,7 +38,7 @@ class WebSearchTool(BaseTool):
 
     @property
     def description(self) -> str:
-        return "The search query or question to search for on the web"
+        return "Tool for WEB searching."
 
     @property
     def input_schema(self) -> dict[str, Any]:
