@@ -15,31 +15,30 @@ class OpenAIClient:
         self._api_key = api_key
         self._endpoint = "https://api.openai.com/v1/chat/completions"
         self._model = model
-        self._tools = {tool().name: tool() for tool in tools}
+        self._tools_dict = {tool.name: tool for tool in tools}
         self._tool_schemas = [tool.input_schema for tool in tools]
         print(self._tool_schemas)
 
 
     def get_completion(self, messages: list[Message], print_request: bool = True) -> Message:
-        headers = {"Authorization": f"Bearer {self.__api_key}", "Content-Type": "application/json"}
+        headers = {"Authorization": f"Bearer {self._api_key}", "Content-Type": "application/json"}
         request_data = {
             "model": self._model,
             "messages": [msg.to_dict() for msg in messages],
-
         }
-        response = requests.post(self._endpoint, data=request_data, headers=headers)
+        response = requests.post(self._endpoint, json=request_data, headers=headers)
         if response.status_code == 200:
             data = response.json()
             choice = data["choices"][0]
             print(choice)
             message_data = choice["message"]
             content = message_data["content"]
-            tool_calls = message_data["tool_calls"]
+            tool_calls = message_data.get("tool_calls")
             ai_response = Message(role=Role.AI, content=content, tool_calls=tool_calls)
             if choice["finish_reason"] == "tool_calls":
                 tool_messages = self._process_tool_calls(tool_calls)
                 messages.extend(tool_messages)
-                self.get_completion(messages, print_request=print_request)
+                return self.get_completion(messages, print_request=print_request)
             else:
                 return ai_response
 
@@ -90,8 +89,8 @@ class OpenAIClient:
             #      then LLM with answer with Error (that not find tool message with specified id).
 
     def _call_tool(self, function_name: str, arguments: dict[str, Any]) -> str:
-        if function_name in self.__tools_dict:
-            tool = self.__tools_dict[function_name]
+        if function_name in self._tools_dict:
+            tool = self._tools_dict[function_name]
             return tool.execute(arguments)
         else:
             return f"Unknown function: {function_name}"

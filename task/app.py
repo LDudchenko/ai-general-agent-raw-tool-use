@@ -16,16 +16,27 @@ from task.tools.web_search import WebSearchTool
 OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 def main():
-    #TODO:
-    # 1. Create UserClient
-    # 2. Create OpenAIClient with all tools (WebSearchTool, GetUserByIdTool, SearchUsersTool, CreateUserTool, UpdateUserTool, DeleteUserTool)
-    # 3. Create Conversation and add there first System message with SYSTEM_PROMPT (you need to write it in task.prompts#SYSTEM_PROMPT)
-    # 4. Run infinite loop and in loop and:
-    #    - get user input from terminal (`input("> ").strip()`)
-    #    - Add User message to Conversation
-    #    - Call OpenAIClient with conversation history
-    #    - Add Assistant message to Conversation and print its content
-    raise NotImplementedError()
+    user_client = UserClient()
+    open_ai_client = OpenAIClient(model="gpt-5", api_key=OPENAI_API_KEY, tools=[
+        WebSearchTool(open_ai_api_key=OPENAI_API_KEY),
+        GetUserByIdTool(user_client),
+        SearchUsersTool(user_client),
+        CreateUserTool(user_client),
+        UpdateUserTool(user_client),
+        DeleteUserTool(user_client),
+    ])
+    conversation=Conversation()
+    message=Message(role=Role.SYSTEM, content=SYSTEM_PROMPT)
+    conversation.add_message(message)
+
+    while True:
+        user_message = input("> ").strip()
+        if user_message.lower() in ("bye", "quite"):
+            break
+        conversation.add_message(Message(role=Role.USER, content=user_message))
+        ai_message = open_ai_client.get_completion(messages=conversation.get_messages())
+        conversation.add_message(ai_message)
+        print(ai_message.content)
 
 
 main()

@@ -8,7 +8,6 @@ class GetUserByIdTool(BaseUserServiceTool):
 
     @property
     def name(self) -> str:
-        #TODO: Provide tool name as `get_user_by_id`
         return "get_user_by_id"
 
     @property
