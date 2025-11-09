@@ -1,3 +1,4 @@
+import json
 from typing import Any
 
 import requests
@@ -25,6 +26,7 @@ class OpenAIClient:
         request_data = {
             "model": self._model,
             "messages": [msg.to_dict() for msg in messages],
+            "tools": self._tool_schemas,
         }
         response = requests.post(self._endpoint, json=request_data, headers=headers)
         if response.status_code == 200:
@@ -41,6 +43,9 @@ class OpenAIClient:
                 return self.get_completion(messages, print_request=print_request)
             else:
                 return ai_response
+        else:
+            print(response)
+            print(response.content)
 
 
         #TODO:
@@ -65,8 +70,8 @@ class OpenAIClient:
             function = tool_call["function"]
             function_name = function["name"]
             arguments = function["arguments"]
-            tool_execution_result = self._call_tool(function_name, arguments)
-            tool_messages.append(Message(role=Role.TOOL, name=function_name,
+            tool_execution_result = self._call_tool(function_name, json.loads(arguments))
+            tool_messages.append(Message(role=Role.USER, name=function_name,
                                          tool_call_id=tool_call_id, content=tool_execution_result))
             print(f"FUNCTION '{function_name}'\n{tool_execution_result}\n{'-'*50}")
         return tool_messages

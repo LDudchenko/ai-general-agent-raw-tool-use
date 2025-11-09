@@ -17,7 +17,7 @@ OPENAI_API_KEY = os.getenv('OPENAI_API_KEY')
 
 def main():
     user_client = UserClient()
-    open_ai_client = OpenAIClient(model="gpt-5", api_key=OPENAI_API_KEY, tools=[
+    open_ai_client = OpenAIClient(model="gpt-4o", api_key=OPENAI_API_KEY, tools=[
         WebSearchTool(open_ai_api_key=OPENAI_API_KEY),
         GetUserByIdTool(user_client),
         SearchUsersTool(user_client),

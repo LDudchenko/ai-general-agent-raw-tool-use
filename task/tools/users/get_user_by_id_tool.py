@@ -17,14 +17,21 @@ class GetUserByIdTool(BaseUserServiceTool):
     @property
     def input_schema(self) -> dict[str, Any]:
         return {
-            "type": "object",
-            "properties": {
-                "id": {
-                    "type": "integer",
-                    "description": "The unique numeric ID of the user to retrieve"
-                }
+            "type": "function",
+            "function": {
+                "name": self.name,
+                "description": self.description,
+                "parameters": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "integer",
+                            "description": "The unique numeric ID of the user to retrieve."
+                        }
+                    },
+                    "required": ["id"]
+                },
             },
-            "required": ["id"]
         }
 
     def execute(self, arguments: dict[str, Any]) -> str:
